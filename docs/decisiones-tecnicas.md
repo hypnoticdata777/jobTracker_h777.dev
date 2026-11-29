@@ -169,6 +169,12 @@ Ejemplos: `.trim().min(1).max(200)` para puesto y empresa, `z.nativeEnum(JobStat
 
 **Alternativa y límite:** copiar carpetas o instalar versiones sin registrar dificulta repetir el entorno y rastrear errores. Tener un repositorio y un archivo de versiones no sustituye revisar cambios, ejecutar pruebas ni documentar resultados.
 
+## Avance de verificación: Node y Playwright
+
+Para comprobar el recorrido con la base real se eligió Node y su `fetch` nativo en [verificar-api.mjs](../scripts/verificar-api.mjs): permite enviar solicitudes y hacer aserciones sin agregar otro ejecutor. [verificar-navegador.mjs](../scripts/verificar-navegador.mjs) utiliza Playwright para manejar formularios, cookies reales, dos usuarios y recargas en Chromium. Prisma permite contrastar los resultados con PostgreSQL.
+
+Se guardaron como guiones locales, con limpieza de sus propias cuentas, porque la necesidad inmediata era demostrar el recorrido real y poder repetirlo. La base dedicada para pruebas y la integración continua siguen pendientes. No se presenta el resultado local como una verificación del alojamiento público.
+
 ## Guion para defender una elección
 
 Para cada herramienta puedes seguir esta secuencia: **«Necesitaba resolver X; elegí Y porque permite Z; se ve en el archivo A y la función o propiedad B; la alternativa era C y el límite de mi elección es D».**

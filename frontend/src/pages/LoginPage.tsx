@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { getErrorMessage } from '../lib/errors'
 import { loginUser } from '../services/authService'
 
@@ -64,6 +64,10 @@ export default function LoginPage() {
           {isSubmitting ? 'Iniciando sesión...' : 'Iniciar sesión'}
         </button>
       </form>
+      <p className="mt-4 text-sm text-slate-600">
+        ¿Aún no tienes cuenta?{' '}
+        <Link to="/register" className="font-medium text-blue-600 hover:text-blue-700">Crear cuenta</Link>
+      </p>
     </div>
   )
 }

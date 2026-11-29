@@ -4,17 +4,17 @@ Este documento detalla cómo completar y verificar el proyecto descrito en el [R
 
 ## Estado y criterio de avance
 
-Corte documental: **21 de noviembre de 2026**, versión de referencia `d2438e4`.
+Corte documental: **28 de noviembre de 2026**, base de código `f299aff` más las correcciones locales descritas en la bitácora de recorrido real.
 
 Se distingue entre **implementado** (el código o la configuración existen), **verificado** (hay una comprobación registrada) y **pendiente** (falta desarrollar o verificar). Una etapa solo se cierra cuando cumple todos sus criterios de aceptación.
 
-Los registros anteriores usaban claves con M, por «milestone» o hito, y marcaban la base, la publicación y las funciones principales como terminadas. La [equivalencia de nombres](docs/glosario-y-diseno.md) permite leer esas bitácoras; el plan vigente presenta las etapas en orden de trabajo. Se reconocen los avances y se distinguen de las verificaciones integrales que no se repitieron en la última sesión. No se interpreta una prueba con respuestas simuladas como evidencia de persistencia o aislamiento real.
+Los registros anteriores usaban claves con M, por «milestone» o hito. La [equivalencia de nombres](docs/glosario-y-diseno.md) permite leer esas bitácoras. Las etapas 1 y 2 ahora cuentan con comprobación local sobre PostgreSQL real; el despliegue público sigue sin verificarse en estas sesiones. No se interpreta una prueba con respuestas simuladas como evidencia de persistencia o aislamiento real.
 
 | Etapa | Estado de implementación | Verificación pendiente para cerrarla |
 |---|---|---|
-| Etapa 1 — Base del proyecto | Implementada | Inicialización de una base nueva, migraciones, datos de demostración e inicio de sesión |
-| Etapa 2 — Funciones principales | Implementadas | Recorrido completo con PostgreSQL y aislamiento entre dos usuarios |
-| Etapa 3 — Confiabilidad | Pendiente; siguiente etapa de desarrollo | Pruebas reproducibles e integración continua |
+| Etapa 1 — Base del proyecto | Implementada y verificada localmente | Criterios locales cumplidos el 28 de noviembre; repetir ante cambios de instalación |
+| Etapa 2 — Funciones principales | Implementadas y verificadas localmente | Criterios locales cumplidos con API y navegador reales; revisión pública en etapa 4 |
+| Etapa 3 — Confiabilidad | En curso; guiones locales y corrección de nombre opcional disponibles | Base de pruebas dedicada, integración continua y otras reglas pendientes |
 | Etapa 4 — Publicación en internet | Configurada; despliegue previo reportado | Disponibilidad actual, sesión y persistencia en la dirección pública |
 | Etapa 5 — Demostración | Pendiente | Filtros, conteos y recorrido documentado por una persona nueva |
 
@@ -22,19 +22,23 @@ La adaptación al español está implementada y cuenta con comprobaciones de idi
 
 ## Evidencia disponible y límites
 
-La [bitácora de adaptación al español](docs/sessions/2026-11-21-espanol.md) registra:
+La [bitácora de adaptación al español](docs/sessions/2026-11-21-espanol.md) conserva las comprobaciones del 21 de noviembre, que utilizaron respuestas simuladas en el navegador y no verificaron persistencia.
 
-- Instalación limpia, generación del cliente Prisma, revisión de tipos y compilación satisfactorias.
-- Comprobaciones de respuestas y validación de la API que no requieren consultas a la base de datos.
-- Revisión en Chromium de formularios, estados, fechas, errores y presentación móvil, con respuestas de API simuladas.
+La [bitácora del recorrido real](docs/sessions/2026-11-28-recorrido-real.md) añade evidencia nueva:
 
-Esa sesión no comprobó persistencia en PostgreSQL, autenticación completa con usuarios reales ni el despliegue público. Los programas temporales de comprobación no sustituyen una suite de pruebas guardada y ejecutable en integración continua.
+- Copia nueva, instalación, generación del cliente, revisión de tipos y compilación satisfactorias.
+- Dos migraciones aplicadas sobre PostgreSQL 15 vacío; dos cargas de ejemplo conservan una cuenta y tres vacantes.
+- Guion `verify:api`: 33 respuestas HTTP y aserciones de base real, contraseñas protegidas, fechas, aislamiento y nombre opcional.
+- Guion `verify:browser`: nueve grupos de acciones en Chromium, sin interceptar respuestas, con sesión, persistencia, cambios de cuenta y dos contextos separados.
+- Reproducción y corrección del registro sin nombre; limpieza de las cuentas ficticias al terminar.
+
+Los guiones están guardados en `scripts/` y se describen en la guía técnica. Usan cuentas temporales en una base local, todavía no una base de pruebas dedicada ni integración continua. No se comprobó una URL pública, HTTPS de producción ni el comportamiento bajo carga.
 
 ## Orden de ejecución
 
 Antes de cada cambio se identifica el archivo y la necesidad en el [mapa del proyecto](docs/mapa-del-proyecto.md), se revisa su [justificación técnica](docs/decisiones-tecnicas.md) y se responden las preguntas de la etapa correspondiente. Las opciones todavía abiertas no se presentan como decisiones ya implementadas.
 
-1. Repetir las verificaciones pendientes de las etapas 1 y 2 en una base local de desarrollo; registrar resultados reales y corregir los bloqueos encontrados.
+1. Mantener las verificaciones locales de las etapas 1 y 2; ya se completaron y deben repetirse cuando cambien sus funciones.
 2. Desarrollar la etapa 3 y convertir las comprobaciones críticas en pruebas reproducibles.
 3. Revisar la etapa 4 en el despliegue público, con cuentas de prueba y su configuración real.
 4. Completar la etapa 5 y preparar la demostración final.
@@ -52,11 +56,11 @@ Implementado:
 - PostgreSQL mediante Docker, migraciones y carga de datos de demostración.
 - Compilación y revisión de tipos; eliminación de estructura compartida sin uso.
 
-Pendiente de verificar:
+Verificado localmente:
 
-- [ ] Desde una copia nueva, seguir la guía de instalación con una base vacía.
-- [ ] Aplicar migraciones y ejecutar la carga de demostración; repetirla y confirmar que no duplica las vacantes.
-- [ ] Iniciar sesión con la cuenta generada y registrar la evidencia.
+- [x] Desde una copia nueva, seguir la guía de instalación con una base vacía.
+- [x] Aplicar migraciones y ejecutar la carga de demostración; repetirla y confirmar que no duplica las vacantes.
+- [x] Iniciar sesión con la cuenta generada y registrar la evidencia.
 
 ### Dónde se trabajará
 
@@ -73,7 +77,7 @@ Pendiente de verificar:
 
 Primero registrar el entorno y usar una base local aislada. Ejecutar instalación, compilación, migraciones y carga; repetir la carga para comprobar su comportamiento. No editar migraciones aplicadas para ocultar un fallo: si cambia el modelo, crear una migración nueva. Corregir únicamente el archivo responsable y actualizar la guía con el procedimiento comprobado. Registrar comandos, resultados y límites en una bitácora.
 
-**Criterio de cierre:** instalación, compilación, migraciones y datos de demostración funcionan siguiendo la guía, sin pasos manuales omitidos.
+**Criterio de cierre cumplido localmente el 28 de noviembre de 2026:** instalación, compilación, migraciones y datos de demostración funcionan siguiendo la guía, sin pasos manuales omitidos.
 
 ## Etapa 2 — Funciones principales
 
@@ -89,13 +93,13 @@ Implementado:
 
 Los estados internos siguen siendo `SAVED`, `APPLIED`, `INTERVIEWING`, `OFFER`, `REJECTED` y `ARCHIVED`. Sus etiquetas son Guardada, Postulada, En entrevista, Oferta recibida, Rechazada y Archivada. Se permite cambiar entre cualquiera de ellos.
 
-Pendiente de verificar con persistencia real:
+Verificado con persistencia real:
 
-- [ ] Crear una cuenta, iniciar sesión, crear y consultar una vacante.
-- [ ] Editarla, cambiar su estado, recargar y comprobar que los cambios se conservan.
-- [ ] Verificar que `statusChangedAt` solo cambia cuando se modifica el estado.
-- [ ] Eliminar la vacante y comprobar que ya no aparece.
-- [ ] Con un segundo usuario, intentar listar, modificar y eliminar registros ajenos; comprobar que no puede acceder a ellos.
+- [x] Crear una cuenta, iniciar sesión, crear y consultar una vacante.
+- [x] Editarla, cambiar su estado, recargar y comprobar que los cambios se conservan.
+- [x] Verificar que `statusChangedAt` solo cambia cuando se modifica el estado.
+- [x] Eliminar la vacante y comprobar que ya no aparece.
+- [x] Con un segundo usuario, intentar listar, modificar y eliminar registros ajenos; comprobar que no puede acceder a ellos.
 
 ### Dónde se trabajará
 
@@ -114,7 +118,7 @@ Diseño en `docs/features/`; pantallas en `frontend/src/pages/`; `JobForm.tsx` y
 
 Completar primero la historia y casos en `docs/features`. Crear dos cuentas locales y probar solicitudes reales a la API además del navegador. Seguir el recorrido del mapa para ubicar el fallo: formulario → servicio → sesión → validación → consulta. Mantener alineados tipo, formulario y esquema cuando cambie un campo. Registrar resultados antes y después; convertir los casos críticos en pruebas permanentes durante la etapa 3.
 
-**Criterio de cierre:** el recorrido completo funciona con PostgreSQL y el aislamiento se comprueba con dos usuarios diferentes. Las pruebas de autorización deben inspeccionar las respuestas de la API, no solo la interfaz.
+**Criterio de cierre cumplido localmente el 28 de noviembre de 2026:** el recorrido completo funciona con PostgreSQL y el aislamiento se comprueba con dos usuarios diferentes. Las pruebas de autorización deben inspeccionar las respuestas de la API, no solo la interfaz.
 
 ## Etapa 3 — Confiabilidad
 
@@ -122,16 +126,19 @@ Completar primero la historia y casos en `docs/features`. Crear dos cuentas loca
 
 Tareas:
 
-- [ ] Guardar pruebas de integración de API para autenticación, validación y aislamiento entre usuarios, con una base de pruebas separada.
+- [x] Guardar comprobaciones locales repetibles de API y navegador con persistencia real.
+- [ ] Separar la base de pruebas de la base de desarrollo e integrar los guiones en un proceso de pruebas automatizado.
 - [ ] Agregar integración continua que instale, revise tipos, compile y ejecute pruebas en cada solicitud de cambios.
 - [ ] Responder con 4xx ante entradas inválidas, incluido JSON mal formado; conservar respuestas 500 genéricas para errores inesperados.
 - [ ] Incorporar registro de solicitudes sin contraseñas ni tokens.
 - [ ] Normalizar los correos electrónicos a minúsculas y comprobar duplicados.
-- [ ] Resolver el registro con nombre opcional vacío y agregar enlaces entre registro e inicio de sesión.
+- [x] Resolver el registro con nombre opcional vacío y agregar enlaces entre registro e inicio de sesión; verificado con API y navegador.
 
 ### Dónde se trabajará
 
-Los siguientes destinos son **propuestos, todavía no existen**: `backend/tests/` para pruebas de API y `backend/tests/helpers/` para datos y limpieza; `.github/workflows/ci.yml` para integración continua. El ejecutor y sus archivos de configuración se elegirán antes de agregarlos.
+Ya existen `scripts/verificar-api.mjs` (Node/fetch/Prisma) y `scripts/verificar-navegador.mjs` (Playwright) para las comprobaciones locales. Estos guiones crean y limpian sus propias cuentas.
+
+Los siguientes destinos siguen siendo **propuestas, todavía no existen**: `backend/tests/` y `backend/tests/helpers/` si se reorganizan las pruebas; `.github/workflows/ci.yml` para integración continua. Deben definirse la base de pruebas aislada y su preparación antes de ejecutar estos guiones automáticamente.
 
 Archivos existentes que pueden cambiar: `backend/package.json` y `package.json` para comandos; `backend/src/app.ts` para errores y registro de solicitudes; `backend/src/lib/validation.ts` y `backend/src/routes/auth.ts` para entradas y correo; `frontend/src/pages/LoginPage.tsx` y `RegisterPage.tsx` para navegación y nombre vacío. También `docs/features/` y la guía técnica para documentar los contratos y comandos.
 

@@ -11,6 +11,7 @@ Requisitos: Node 24 (`nvm use`), npm y Docker para la base de datos. Ejecuta des
 ```bash
 npm ci
 cp backend/.env.example backend/.env
+npm exec --workspace backend -- prisma generate
 npm run db:up
 npm run db:deploy
 npm run db:seed
@@ -26,11 +27,40 @@ Abre http://localhost:5173. La cuenta de demostración es `demo@example.com` con
 | `npm run dev` | Inicia el servidor de la API y la interfaz |
 | `npm run build` | Compila ambos espacios de trabajo para producción |
 | `npm run typecheck` | Revisa los tipos sin generar archivos |
+| `npm run verify:api` | Comprueba API y persistencia contra el servidor local iniciado |
+| `npm run verify:browser` | Comprueba el recorrido real en Chromium contra la interfaz local iniciada |
 | `npm run db:up` | Inicia PostgreSQL en Docker |
 | `npm run db:deploy` | Aplica las migraciones guardadas |
 | `npm run db:migrate` | Crea una migración después de modificar `schema.prisma` |
 | `npm run db:seed` | Restablece la cuenta y las vacantes de demostración |
 | `npm run vercel-build` | Aplica migraciones solo en producción y después compila |
+
+## Repetir las verificaciones con base real
+
+Usa la configuración local anterior y deja `npm run dev` ejecutándose en una terminal. En otra terminal, desde la raíz:
+
+```bash
+npm run verify:api
+npx playwright install chromium
+npm run verify:browser
+```
+
+La instalación de Chromium se realiza una vez en cada entorno. Si ya tienes un ejecutable compatible, puedes indicar su ruta; en la sesión de verificación se utilizó:
+
+```bash
+PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium npm run verify:browser
+```
+
+No necesitas instalar Playwright aparte: es una dependencia de desarrollo del proyecto. Se ejecuta sin ventana gráfica y con idioma `es-MX` y zona `America/Mexico_City`.
+
+- La API se consulta en `http://localhost:4000` y la interfaz en `http://localhost:5173`.
+- Para puertos diferentes, define `VERIFY_API_URL` y `VERIFY_WEB_URL` respectivamente. Ambos guiones aceptan únicamente destinos HTTP locales y una `DATABASE_URL` local.
+- Los guiones cargan `backend/.env`, utilizan correos ficticios aleatorios y eliminan solo las cuentas creadas por la ejecución y sus vacantes. No borran la cuenta de demostración.
+- No simulan respuestas. Consultan PostgreSQL con Prisma para comprobar que la aplicación usa la misma base y que conserva los cambios.
+- `verify:api` comprueba 33 respuestas y aserciones de persistencia, autorización, fechas y nombre opcional; `verify:browser` comprueba nueve grupos del recorrido, incluido cambio de cuenta en el mismo navegador.
+- Los mensajes `CORRECTO` y código de salida cero indican éxito. Ante un error, corrige la causa antes de actualizar el estado del plan.
+
+Estos guiones son comprobaciones locales, todavía sin una base de pruebas dedicada ni integración continua. No deben usarse contra un despliegue público. Las instrucciones se verificaron el 28 de noviembre de 2026; consulta la [bitácora](../sessions/2026-11-28-recorrido-real.md).
 
 ## Variables de entorno
 

@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { getErrorMessage } from '../lib/errors'
 import { registerUser } from '../services/authService'
 
@@ -32,7 +32,7 @@ export default function RegisterPage() {
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label htmlFor="register-name" className="mb-1 block text-sm font-medium text-slate-700">Nombre</label>
+          <label htmlFor="register-name" className="mb-1 block text-sm font-medium text-slate-700">Nombre (opcional)</label>
           <input
             id="register-name"
             value={name}
@@ -75,6 +75,10 @@ export default function RegisterPage() {
           {isSubmitting ? 'Creando cuenta...' : 'Crear cuenta'}
         </button>
       </form>
+      <p className="mt-4 text-sm text-slate-600">
+        ¿Ya tienes cuenta?{' '}
+        <Link to="/login" className="font-medium text-blue-600 hover:text-blue-700">Iniciar sesión</Link>
+      </p>
     </div>
   )
 }

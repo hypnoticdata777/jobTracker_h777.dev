@@ -6,6 +6,7 @@ Como persona que busca empleo, quiero crear una cuenta con correo y contraseña 
 
 Criterios de aceptación:
 - Un correo válido y una contraseña de al menos ocho caracteres permiten crear una cuenta mediante `POST /api/auth/register`; responde 201 con datos del usuario, sin contraseña.
+- El nombre es opcional: omitido, vacío o con solo espacios se guarda como `null`; con contenido se recortan los espacios.
 - Un correo ya registrado produce 409.
 - Una contraseña demasiado corta, campos obligatorios ausentes o datos inválidos producen 400.
 
@@ -44,4 +45,4 @@ flowchart TD
 | 5 | Guardar | Nuevo usuario con `id: 42` | No se ejecuta |
 | 6 | Responder | 201 con `id`, `email` y `name` | Mensaje de validación en español |
 
-Si el correo ya existe y la entrada es válida, el paso 3 responde 409. El problema previo del nombre enviado como cadena vacía sigue en el plan M2; traducir su mensaje no cambia esa regla.
+Si el correo ya existe y la entrada es válida, el paso 3 responde 409. La [corrección del nombre opcional](registro-nombre-opcional.md) documenta la normalización y sus casos de comprobación.

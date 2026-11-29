@@ -31,15 +31,15 @@ Los estados disponibles son **Guardada, Postulada, En entrevista, Oferta recibid
 
 El código ya incluye cuentas de usuario, inicio y cierre de sesión, registro de vacantes, edición, eliminación y cambios de estado. La interfaz y la documentación están en español de México.
 
-Se comprobaron la instalación, la compilación, los tipos y los textos de las pantallas. Las comprobaciones recientes del navegador utilizaron respuestas simuladas: **todavía falta verificar el recorrido completo con una base de datos real y revisar el despliegue público**. Tener una función programada no significa que todas sus pruebas estén terminadas.
+El 28 de noviembre de 2026 se verificó el recorrido completo en un entorno local con PostgreSQL real: registro, sesión, creación, edición, cambio de estado, recarga, eliminación y separación de datos entre dos usuarios. Se conservan guiones para repetir las comprobaciones. **La revisión del despliegue público y la integración continua siguen pendientes**. La [bitácora del recorrido real](docs/sessions/2026-11-28-recorrido-real.md) detalla el alcance y los resultados.
 
 ## Plan para continuar
 
 | Etapa | Propósito | Situación actual |
 |---|---|---|
-| Etapa 1 — Base del proyecto | Organizar el código, la instalación y la base de datos | Implementada; falta repetir la inicialización completa de una base nueva |
-| Etapa 2 — Funciones principales | Crear y administrar vacantes personales | Implementadas; falta comprobar el recorrido completo y la separación entre usuarios con datos reales |
-| Etapa 3 — Confiabilidad | Detectar errores y comprobar que los cambios no rompan la aplicación | Pendiente; es la siguiente etapa de desarrollo |
+| Etapa 1 — Base del proyecto | Organizar el código, la instalación y la base de datos | Implementada y verificada localmente con base nueva y carga repetida de ejemplos |
+| Etapa 2 — Funciones principales | Crear y administrar vacantes personales | Implementadas y verificadas con PostgreSQL real y dos usuarios |
+| Etapa 3 — Confiabilidad | Detectar errores y comprobar que los cambios no rompan la aplicación | En curso: guiones locales disponibles; faltan base de pruebas dedicada e integración continua |
 | Etapa 4 — Publicación en internet | Preparar el alojamiento de la aplicación | Configurada, con despliegue previo reportado; falta revisar su funcionamiento actual |
 | Etapa 5 — Demostración | Facilitar la consulta y preparar una explicación clara del producto | Pendiente; incluirá filtros, conteos y una demostración documentada |
 
@@ -83,4 +83,4 @@ Por ahora no se incluyen recomendaciones con inteligencia artificial, envío aut
 - [Documentación de funcionalidades](docs/features): historias de usuario, diagramas y pruebas de escritorio.
 - [Bitácoras](docs/sessions): cambios realizados y comprobaciones de cada sesión.
 
-Para una exposición breve: **«Mi proyecto es una aplicación web para organizar la búsqueda de empleo. Ya tiene las funciones principales de registro y seguimiento de vacantes. El siguiente paso es comprobar el recorrido completo, automatizar las pruebas y mejorar la consulta antes de presentar la versión terminada».**
+Para una exposición breve: **«Mi proyecto es una aplicación web para organizar la búsqueda de empleo. Ya tiene las funciones principales de registro y seguimiento de vacantes. Ya comprobé el recorrido completo en una base local real. El siguiente paso es integrar las comprobaciones automáticas, revisar la publicación y mejorar la consulta antes de presentar la versión terminada».**

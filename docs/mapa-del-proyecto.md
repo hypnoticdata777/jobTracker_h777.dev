@@ -25,6 +25,7 @@ Si una palabra es nueva, consulta el [glosario](glosario-y-diseno.md). Para just
 │   └── prisma/
 │       └── migrations/ Cambios históricos de la base
 ├── api/               Entrada del servidor para Vercel
+├── scripts/           Comprobaciones locales con API y navegador reales
 ├── docs/              Explicaciones y evidencia
 │   ├── features/      Diseño de funcionalidades
 │   ├── setup/         Instalación y operación
@@ -102,6 +103,15 @@ Las rutas de esta tabla bajo `pages/`, `components/`, `services/`, `lib/`, `type
 | [package.json](../backend/package.json) | Dependencias y comandos de servidor/Prisma | Herramientas, pruebas y ejecución |
 | [tsconfig.json](../backend/tsconfig.json) | Compilación de `src/` hacia `dist/` | Cambios de configuración TypeScript del servidor |
 
+## scripts/: comprobaciones locales repetibles
+
+| Archivo | Responsabilidad | Requisitos |
+|---|---|---|
+| [verificar-api.mjs](../scripts/verificar-api.mjs) | Solicitudes HTTP reales y comprobación de persistencia y aislamiento con Prisma | API iniciada, base local migrada y backend/.env |
+| [verificar-navegador.mjs](../scripts/verificar-navegador.mjs) | Recorrido con formularios, cookies y dos contextos de Chromium; no simula respuestas | Interfaz/API iniciadas, la misma base local y Chromium para Playwright |
+
+Ambos guiones crean cuentas ficticias y limpian sus registros. Se ejecutan mediante `verify:api` y `verify:browser`; los comandos están en la guía técnica. Todavía no hay un flujo de integración continua ni una base de pruebas dedicada.
+
 ## api/, .github/ y docs/
 
 | Lugar | Qué contiene y por qué |
@@ -144,4 +154,4 @@ Este es el recorrido definido por el código, no una afirmación de que ya se ve
 | Añadir un filtro visual | `Dashboard.tsx` | Decidir si filtra la lista descargada o consulta al servidor |
 | Cambiar una regla de entrada | `backend/src/lib/validation.ts` | Formulario, contrato y casos de prueba |
 | Corregir acceso a datos ajenos | Middleware y consultas de `routes/jobs.ts` | Pruebas de API con dos usuarios |
-| Agregar pruebas automáticas | Nuevas carpetas y comandos definidos en el plan | Base de pruebas y flujo de integración continua |
+| Ampliar las pruebas automáticas | Guiones de scripts/ y carpetas propuestas en el plan | Base de pruebas y flujo de integración continua |

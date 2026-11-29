@@ -22,7 +22,11 @@ z.setErrorMap((issue) => {
 export const registerSchema = z.object({
   email: z.string().email({ message: 'Ingresa un correo electrónico válido' }),
   password: z.string().min(8, { message: 'La contraseña debe tener al menos 8 caracteres' }),
-  name: z.string().trim().min(1, { message: 'El nombre no puede estar vacío' }).optional(),
+  // El formulario puede enviar texto vacío aunque el campo sea opcional.
+  name: z.preprocess(
+    (value) => typeof value === 'string' ? value.trim() || undefined : value,
+    z.string().min(1, { message: 'El nombre no puede estar vacío' }).optional(),
+  ),
 });
 
 export const loginSchema = z.object({
