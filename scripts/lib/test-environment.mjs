@@ -40,6 +40,7 @@ export function getTestConfig({ env = process.env, filePath = defaultFile } = {}
   const webUrl = `http://127.0.0.1:${webPort}`;
   const childEnv = {
     ...env,
+    ...(source.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ? { PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH: source.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH } : {}),
     DATABASE_URL: databaseUrl,
     DATABASE_URL_UNPOOLED: databaseUrl,
     NODE_ENV: 'test',

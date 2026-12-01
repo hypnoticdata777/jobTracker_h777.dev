@@ -74,3 +74,18 @@ test('un puerto ocupado aborta el ejecutor y conserva el servicio existente', as
     assert(server.listening);
   } finally {await new Promise(resolve=>server.close(resolve));}
 });
+
+test('el archivo exclusivo acepta Chromium y las variables explícitas tienen prioridad', async () => {
+  const {mkdtempSync,writeFileSync,rmSync}=await import('node:fs');
+  const {tmpdir}=await import('node:os');
+  const {join}=await import('node:path');
+  const directory=mkdtempSync(join(tmpdir(),'jobtracker-config-'));
+  try {
+    const filePath=join(directory,'.env.test');
+    writeFileSync(filePath,`TEST_DATABASE_URL=${valid}\nTEST_API_PORT=4200\nPLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/ruta/chromium\n`);
+    const config=getTestConfig({env:{TEST_API_PORT:'4300'},filePath});
+    assert.equal(config.apiPort,4300);
+    assert.equal(config.childEnv.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,'/ruta/chromium');
+    assert.throws(()=>getTestConfig({env:{TEST_DATABASE_URL:'invalida'},filePath}));
+  } finally {rmSync(directory,{recursive:true,force:true});}
+});
