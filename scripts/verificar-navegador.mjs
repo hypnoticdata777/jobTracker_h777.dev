@@ -12,6 +12,7 @@ const prefix = `navegador-${Date.now()}-${randomUUID().slice(0, 8)}`;
 const password = 'Clave-local-para-verificacion-2026!';
 const emails = [`${prefix}-a@example.test`, `${prefix}-b@example.test`];
 const pageErrors = [];
+const created = [];
 let browser;
 let checks = 0;
 const url = path => new URL(path, base).href;
@@ -50,6 +51,7 @@ try {
     const response=await responsePromise;
     assert.equal(response.status(),201,'Registro real desde el formulario');
     const user=await response.json();
+    created.push({id:user.id,email});
     const stored=await prisma.user.findUnique({where:{email}});
     assert(stored && stored.id===user.id,'Cuenta persistida en la misma base local');
     assert.equal(user.name,name || null);
@@ -169,8 +171,8 @@ try {
 } finally {
   try { if(browser) await browser.close(); }
   finally {
-    // Los correos aleatorios identifican exclusivamente las cuentas de este proceso.
-    await prisma.user.deleteMany({where:{email:{in:emails}}});
+    // No consultar ni modificar la base si se rechazó el servidor antes del registro.
+    if (created.length) await prisma.user.deleteMany({where:{OR:created}});
     await prisma.$disconnect();
     console.log('Limpieza de las cuentas ficticias de navegador completada.');
   }

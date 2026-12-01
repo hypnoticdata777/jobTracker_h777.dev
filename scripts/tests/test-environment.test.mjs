@@ -89,3 +89,25 @@ test('el archivo exclusivo acepta Chromium y las variables explícitas tienen pr
     assert.throws(()=>getTestConfig({env:{TEST_DATABASE_URL:'invalida'},filePath}));
   } finally {rmSync(directory,{recursive:true,force:true});}
 });
+
+test('el navegador rechaza otra identidad sin intentar conectarse a la base para limpiar', async () => {
+  const {createServer}=await import('node:http');
+  const {spawn}=await import('node:child_process');
+  const server=createServer((_req,res)=>{
+    res.setHeader('Content-Type','application/json');
+    res.end(JSON.stringify({environment:'test',testRunId:'otra-ejecucion'}));
+  }).listen(0,'127.0.0.1');
+  await new Promise(resolve=>server.once('listening',resolve));
+  try {
+    const result=await new Promise((resolve,reject)=>{
+      const child=spawn(process.execPath,['scripts/verificar-navegador.mjs'],{
+        cwd:projectRoot,env:{...process.env,TEST_DATABASE_URL:valid.replace(':5433/',':1/'),TEST_WEB_PORT:String(server.address().port)},stdio:['ignore','pipe','pipe'],
+      });
+      let stderr='';child.stderr.on('data',chunk=>{stderr+=chunk;});child.stdout.resume();
+      child.on('error',reject);child.on('close',code=>resolve({code,stderr}));
+    });
+    assert.notEqual(result.code,0);
+    assert(result.stderr.includes('otra ejecución'));
+    assert(!result.stderr.includes('PrismaClient'));
+  } finally {await new Promise(resolve=>server.close(resolve));}
+});

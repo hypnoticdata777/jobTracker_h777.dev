@@ -14,7 +14,7 @@ Los registros anteriores usaban claves con M, por «milestone» o hito. La [equi
 |---|---|---|
 | Etapa 1 — Base del proyecto | Implementada y verificada localmente | Criterios locales cumplidos el 28 de noviembre; repetir ante cambios de instalación |
 | Etapa 2 — Funciones principales | Implementadas y verificadas localmente | Criterios locales cumplidos con API y navegador reales; revisión pública en etapa 4 |
-| Etapa 3 — Confiabilidad | Implementación en revisión por PR | Confirmar CI real y revisión humana; ver bitácora de etapa 3 |
+| Etapa 3 — Confiabilidad | Implementada y comprobada localmente y en CI, en PR #5 | Revisión humana y decisión de integración; no se hizo merge |
 | Etapa 4 — Publicación en internet | Configurada; despliegue previo reportado | Disponibilidad actual, sesión y persistencia en la dirección pública |
 | Etapa 5 — Demostración | Pendiente | Filtros, conteos y recorrido documentado por una persona nueva |
 
@@ -129,7 +129,7 @@ Tareas:
 - [x] Guardar comprobaciones locales repetibles de API y navegador con persistencia real.
 - [x] Separar la base de pruebas de la base de desarrollo e integrar los guiones en un proceso de pruebas automatizado.
 - [x] Agregar el flujo de integración continua para instalación, tipos, compilación y pruebas.
-- [ ] Comprobar en GitHub un fallo deliberado y una ejecución final correcta; registrar enlaces antes de cerrar la etapa.
+- [x] Comprobar en GitHub un fallo deliberado y una ejecución sin la sonda correcta; enlaces en la bitácora. La revisión vigente vuelve a ejecutar CI en el PR.
 - [x] Responder con 4xx ante entradas inválidas, incluido JSON mal formado; conservar respuestas 500 genéricas para errores inesperados.
 - [x] Incorporar registro de solicitudes sin contraseñas ni tokens.
 - [x] Normalizar los correos electrónicos a minúsculas y comprobar duplicados.
@@ -157,7 +157,7 @@ Archivos existentes que pueden cambiar: `backend/package.json` y `package.json` 
 
 Definir una matriz de casos con entrada, código HTTP y resultado esperado. Elegir el ejecutor con esos requisitos y registrar la decisión; guardar pruebas antes de corregir cada fallo reproducible. Configurar la base aislada y comandos de preparación, ejecución y limpieza. Añadir el flujo automático con instalación reproducible, migración de la base de pruebas, revisión de tipos, compilación y pruebas. Comprobarlo también con una prueba intencionalmente fallida en una rama de trabajo y restaurarla antes de integrar. No utilizar credenciales de producción para esta tarea.
 
-**Criterio de cierre:** las pruebas se ejecutan de forma repetible en la base exclusiva; una ejecución real con una prueba fallida aparece como fallida en CI y la versión final pasa. La bitácora registra la evidencia. La integración de la rama requiere revisión humana y no se hace automáticamente.
+**Criterio técnico comprobado:** pruebas repetibles en base exclusiva, fallo deliberado detectado por CI y ejecución sin la sonda satisfactoria. La [bitácora](docs/sessions/2026-11-30-etapa-3.md) registra evidencia y los [checks del PR #5](https://github.com/hypnoticdata777/jobTracker_h777.dev/pull/5/checks) corresponden a la revisión vigente. La integración permanece pendiente de revisión humana; no se hace merge automáticamente.
 
 ## Etapa 4 — Publicación en internet
 
