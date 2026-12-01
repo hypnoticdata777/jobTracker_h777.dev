@@ -52,3 +52,7 @@ Entrada incorrecta: el mismo correo con `password = incorrecta`.
 | 6 | Responder | 200 con `id`, `email` y `name` | Correo o contraseña incorrectos |
 
 El atributo `Secure` se activa en producción. Los ejemplos son datos ficticios.
+
+## Reglas de confiabilidad de la etapa 3
+
+Correo recortado y convertido a minúsculas; los duplicados normalizados responden 409 en registro. Los cambios históricos se realizan mediante una migración que aborta ante colisiones. Consulta el [diseño y casos](confiabilidad-etapa-3.md).

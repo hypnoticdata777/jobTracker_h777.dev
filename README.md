@@ -31,7 +31,7 @@ Los estados disponibles son **Guardada, Postulada, En entrevista, Oferta recibid
 
 El código ya incluye cuentas de usuario, inicio y cierre de sesión, registro de vacantes, edición, eliminación y cambios de estado. La interfaz y la documentación están en español de México.
 
-El 28 de noviembre de 2026 se verificó el recorrido completo en un entorno local con PostgreSQL real: registro, sesión, creación, edición, cambio de estado, recarga, eliminación y separación de datos entre dos usuarios. Se conservan guiones para repetir las comprobaciones. **La revisión del despliegue público y la integración continua siguen pendientes**. La [bitácora del recorrido real](docs/sessions/2026-11-28-recorrido-real.md) detalla el alcance y los resultados.
+El 28 de noviembre de 2026 se verificó el recorrido completo en un entorno local con PostgreSQL real: registro, sesión, creación, edición, cambio de estado, recarga, eliminación y separación de datos entre dos usuarios. Se conservan guiones para repetir las comprobaciones. **La revisión del despliegue público sigue pendiente**. La etapa 3 añade pruebas aisladas y un flujo de integración continua, cuya comprobación se registra por separado. La [bitácora del recorrido real](docs/sessions/2026-11-28-recorrido-real.md) detalla el alcance y los resultados.
 
 ## Plan para continuar
 
@@ -39,11 +39,13 @@ El 28 de noviembre de 2026 se verificó el recorrido completo en un entorno loca
 |---|---|---|
 | Etapa 1 — Base del proyecto | Organizar el código, la instalación y la base de datos | Implementada y verificada localmente con base nueva y carga repetida de ejemplos |
 | Etapa 2 — Funciones principales | Crear y administrar vacantes personales | Implementadas y verificadas con PostgreSQL real y dos usuarios |
-| Etapa 3 — Confiabilidad | Detectar errores y comprobar que los cambios no rompan la aplicación | En curso: guiones locales disponibles; faltan base de pruebas dedicada e integración continua |
+| Etapa 3 — Confiabilidad | Detectar errores y comprobar que los cambios no rompan la aplicación | Implementación en revisión por PR: base exclusiva, validación y flujo de integración continua; evidencia en la bitácora de la etapa 3 |
 | Etapa 4 — Publicación en internet | Preparar el alojamiento de la aplicación | Configurada, con despliegue previo reportado; falta revisar su funcionamiento actual |
 | Etapa 5 — Demostración | Facilitar la consulta y preparar una explicación clara del producto | Pendiente; incluirá filtros, conteos y una demostración documentada |
 
 Los números indican el orden de trabajo, no porcentajes de avance. Las claves antiguas con M significaban «milestone» (hito); su equivalencia está en el glosario.
+
+La [bitácora de la etapa 3](docs/sessions/2026-11-30-etapa-3.md) registra los cambios de confiabilidad y la comprobación del flujo automático.
 
 La adaptación al español ya se realizó y se mantendrá en las siguientes etapas. El [plan técnico](PLAN.md) contiene las tareas, evidencias y condiciones para dar por terminada cada etapa.
 

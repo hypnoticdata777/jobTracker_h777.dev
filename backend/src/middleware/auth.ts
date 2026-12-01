@@ -2,6 +2,7 @@ import type { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env';
 import { prisma } from '../db';
+import { logServerError } from './http';
 
 export interface AuthenticatedRequest extends Request {
   user?: {
@@ -36,8 +37,9 @@ export function requireAuth(req: AuthenticatedRequest, res: Response, next: Next
         req.user = user;
         next();
       })
-      .catch(() => {
-        res.status(401).json({ error: 'Sesión inválida o vencida' });
+      .catch((error: unknown) => {
+        logServerError(error);
+        res.status(500).json({ error: 'Error interno del servidor' });
       });
   } catch {
     res.status(401).json({ error: 'Sesión inválida o vencida' });

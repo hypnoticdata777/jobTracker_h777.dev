@@ -4,7 +4,7 @@ Este documento detalla cómo completar y verificar el proyecto descrito en el [R
 
 ## Estado y criterio de avance
 
-Corte documental: **28 de noviembre de 2026**, base de código `f299aff` más las correcciones locales descritas en la bitácora de recorrido real.
+Corte documental: **30 de noviembre de 2026**, base `8de05f1` más los cambios de la rama de etapa 3, pendientes de revisión por PR.
 
 Se distingue entre **implementado** (el código o la configuración existen), **verificado** (hay una comprobación registrada) y **pendiente** (falta desarrollar o verificar). Una etapa solo se cierra cuando cumple todos sus criterios de aceptación.
 
@@ -14,7 +14,7 @@ Los registros anteriores usaban claves con M, por «milestone» o hito. La [equi
 |---|---|---|
 | Etapa 1 — Base del proyecto | Implementada y verificada localmente | Criterios locales cumplidos el 28 de noviembre; repetir ante cambios de instalación |
 | Etapa 2 — Funciones principales | Implementadas y verificadas localmente | Criterios locales cumplidos con API y navegador reales; revisión pública en etapa 4 |
-| Etapa 3 — Confiabilidad | En curso; guiones locales y corrección de nombre opcional disponibles | Base de pruebas dedicada, integración continua y otras reglas pendientes |
+| Etapa 3 — Confiabilidad | Implementación en revisión por PR | Confirmar CI real y revisión humana; ver bitácora de etapa 3 |
 | Etapa 4 — Publicación en internet | Configurada; despliegue previo reportado | Disponibilidad actual, sesión y persistencia en la dirección pública |
 | Etapa 5 — Demostración | Pendiente | Filtros, conteos y recorrido documentado por una persona nueva |
 
@@ -32,7 +32,7 @@ La [bitácora del recorrido real](docs/sessions/2026-11-28-recorrido-real.md) a�
 - Guion `verify:browser`: nueve grupos de acciones en Chromium, sin interceptar respuestas, con sesión, persistencia, cambios de cuenta y dos contextos separados.
 - Reproducción y corrección del registro sin nombre; limpieza de las cuentas ficticias al terminar.
 
-Los guiones están guardados en `scripts/` y se describen en la guía técnica. Usan cuentas temporales en una base local, todavía no una base de pruebas dedicada ni integración continua. No se comprobó una URL pública, HTTPS de producción ni el comportamiento bajo carga.
+Los guiones están guardados en `scripts/` y se describen en la guía técnica. La versión del 28 de noviembre usaba cuentas temporales en una base local. La [etapa 3](docs/sessions/2026-11-30-etapa-3.md) los mueve a una base exclusiva y añade un ejecutor e integración continua. No se comprobó una URL pública, HTTPS de producción ni el comportamiento bajo carga.
 
 ## Orden de ejecución
 
@@ -127,18 +127,19 @@ Completar primero la historia y casos en `docs/features`. Crear dos cuentas loca
 Tareas:
 
 - [x] Guardar comprobaciones locales repetibles de API y navegador con persistencia real.
-- [ ] Separar la base de pruebas de la base de desarrollo e integrar los guiones en un proceso de pruebas automatizado.
-- [ ] Agregar integración continua que instale, revise tipos, compile y ejecute pruebas en cada solicitud de cambios.
-- [ ] Responder con 4xx ante entradas inválidas, incluido JSON mal formado; conservar respuestas 500 genéricas para errores inesperados.
-- [ ] Incorporar registro de solicitudes sin contraseñas ni tokens.
-- [ ] Normalizar los correos electrónicos a minúsculas y comprobar duplicados.
+- [x] Separar la base de pruebas de la base de desarrollo e integrar los guiones en un proceso de pruebas automatizado.
+- [x] Agregar el flujo de integración continua para instalación, tipos, compilación y pruebas.
+- [ ] Comprobar en GitHub un fallo deliberado y una ejecución final correcta; registrar enlaces antes de cerrar la etapa.
+- [x] Responder con 4xx ante entradas inválidas, incluido JSON mal formado; conservar respuestas 500 genéricas para errores inesperados.
+- [x] Incorporar registro de solicitudes sin contraseñas ni tokens.
+- [x] Normalizar los correos electrónicos a minúsculas y comprobar duplicados.
 - [x] Resolver el registro con nombre opcional vacío y agregar enlaces entre registro e inicio de sesión; verificado con API y navegador.
 
 ### Dónde se trabajará
 
-Ya existen `scripts/verificar-api.mjs` (Node/fetch/Prisma) y `scripts/verificar-navegador.mjs` (Playwright) para las comprobaciones locales. Estos guiones crean y limpian sus propias cuentas.
+Ya existen `scripts/verificar-api.mjs` (Node/fetch/Prisma) y `scripts/verificar-navegador.mjs` (Playwright) para las comprobaciones locales. Estos guiones crean y limpian sus propias cuentas en `jobtracker_test`; solo se invocan después de validar la identidad del servidor.
 
-Los siguientes destinos siguen siendo **propuestas, todavía no existen**: `backend/tests/` y `backend/tests/helpers/` si se reorganizan las pruebas; `.github/workflows/ci.yml` para integración continua. Deben definirse la base de pruebas aislada y su preparación antes de ejecutar estos guiones automáticamente.
+La implementación usa `scripts/tests/` con Node, `scripts/lib/test-environment.mjs` para configuración aislada, `scripts/run-integration.mjs` para migraciones/servidores/limpieza y `.github/workflows/ci.yml` para GitHub Actions. No se creó una segunda estructura en `backend/tests/` porque los guiones existentes cubren la integración sin otro ejecutor.
 
 Archivos existentes que pueden cambiar: `backend/package.json` y `package.json` para comandos; `backend/src/app.ts` para errores y registro de solicitudes; `backend/src/lib/validation.ts` y `backend/src/routes/auth.ts` para entradas y correo; `frontend/src/pages/LoginPage.tsx` y `RegisterPage.tsx` para navegación y nombre vacío. También `docs/features/` y la guía técnica para documentar los contratos y comandos.
 
@@ -156,7 +157,7 @@ Archivos existentes que pueden cambiar: `backend/package.json` y `package.json` 
 
 Definir una matriz de casos con entrada, código HTTP y resultado esperado. Elegir el ejecutor con esos requisitos y registrar la decisión; guardar pruebas antes de corregir cada fallo reproducible. Configurar la base aislada y comandos de preparación, ejecución y limpieza. Añadir el flujo automático con instalación reproducible, migración de la base de pruebas, revisión de tipos, compilación y pruebas. Comprobarlo también con una prueba intencionalmente fallida en una rama de trabajo y restaurarla antes de integrar. No utilizar credenciales de producción para esta tarea.
 
-**Criterio de cierre:** las pruebas se ejecutan de forma repetible; un cambio que rompe la compilación o una prueba aparece como fallido en la integración continua.
+**Criterio de cierre:** las pruebas se ejecutan de forma repetible en la base exclusiva; una ejecución real con una prueba fallida aparece como fallida en CI y la versión final pasa. La bitácora registra la evidencia. La integración de la rama requiere revisión humana y no se hace automáticamente.
 
 ## Etapa 4 — Publicación en internet
 

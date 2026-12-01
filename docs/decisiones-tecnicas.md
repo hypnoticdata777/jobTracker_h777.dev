@@ -103,7 +103,7 @@ Este documento justifica la arquitectura existente por su adecuación al proyect
 
 | Elemento real | Ubicación y propósito |
 |---|---|
-| `User.email @unique` | [schema.prisma](../backend/prisma/schema.prisma): evita correos exactamente duplicados; no sustituye la normalización de mayúsculas pendiente |
+| `User.email @unique` | [schema.prisma](../backend/prisma/schema.prisma): evita duplicados almacenados; la etapa 3 normaliza el correo y migra datos históricos sin fusionar colisiones |
 | `User.passwordHash` | Guarda el resumen criptográfico, no una contraseña recuperable |
 | `Job.createdBy` y `Job.user @relation(...)` | Relacionan cada vacante con su propietario; `onDelete: Cascade` elimina sus vacantes si se elimina el usuario |
 | `Job.status` y `JobStatus` | Restringen los estados almacenados |
@@ -127,7 +127,7 @@ Este documento justifica la arquitectura existente por su adecuación al proyect
 
 Ejemplos: `.trim().min(1).max(200)` para puesto y empresa, `z.nativeEnum(JobStatus)` para estado, comprobación de HTTP(S) para enlaces y `preprocess` para interpretar cadenas vacías como ausencia de valor. `parseId` es una función auxiliar propia, no un método de Zod. [env.ts](../backend/src/config/env.ts) también valida configuración al arrancar.
 
-**Alternativa y límite:** condiciones manuales evitarían una biblioteca, pero repetirían reglas y construcción de errores. Las reglas actuales no deben considerarse perfectas por usar Zod: por ejemplo, se debe decidir cómo comprobar fechas imposibles que JavaScript puede normalizar.
+**Alternativa y límite:** condiciones manuales evitarían una biblioteca, pero repetirían reglas y construcción de errores. Las reglas actuales no deben considerarse perfectas por usar Zod: la etapa 3 compara la fecha con su representación ISO y rechaza días imposibles que JavaScript normalizaría.
 
 ## 9. Argon2, JWT y cookies: contraseñas y sesiones
 
@@ -173,7 +173,16 @@ Ejemplos: `.trim().min(1).max(200)` para puesto y empresa, `z.nativeEnum(JobStat
 
 Para comprobar el recorrido con la base real se eligió Node y su `fetch` nativo en [verificar-api.mjs](../scripts/verificar-api.mjs): permite enviar solicitudes y hacer aserciones sin agregar otro ejecutor. [verificar-navegador.mjs](../scripts/verificar-navegador.mjs) utiliza Playwright para manejar formularios, cookies reales, dos usuarios y recargas en Chromium. Prisma permite contrastar los resultados con PostgreSQL.
 
-Se guardaron como guiones locales, con limpieza de sus propias cuentas, porque la necesidad inmediata era demostrar el recorrido real y poder repetirlo. La base dedicada para pruebas y la integración continua siguen pendientes. No se presenta el resultado local como una verificación del alojamiento público.
+Se guardaron como guiones locales, con limpieza de sus propias cuentas, porque la necesidad inmediata era demostrar el recorrido real y poder repetirlo. La etapa 3 agrega base exclusiva, ejecutor de servidores, pruebas de Node e integración continua; su bitácora registra la comprobación real. No se presenta el resultado local como una verificación del alojamiento público.
+
+## Decisiones de la etapa 3
+
+- **Aislamiento:** contenedor, base y usuario exclusivos. Requiere configuración adicional, pero elimina el uso de la base de desarrollo como destino de los guiones.
+- **Coordinación:** un ejecutor valida puertos, migra e inicia API e interfaz compiladas; es más código de infraestructura, pero permite repetir localmente el mismo recorrido usado en CI.
+- **Identidad de servidor:** una marca aleatoria de salud existe solo en modo test; evita enviar mutaciones a otro servidor encontrado en un puerto local.
+- **Correo:** normalización compartida en registro y acceso, más migración transaccional. Las colisiones requieren resolución humana; no se descartan cuentas ni se agregan índices de expresión que el esquema Prisma no representa.
+- **Errores y registros:** 400/413 para entradas reconocidas y 500 genérico; los registros limitados sacrifican detalle del objeto de excepción para no persistir cuerpos, tokens ni credenciales.
+- **CI:** Node y Playwright existentes, permisos de lectura y PostgreSQL temporal. No se configura protección de ramas ni se hace merge automáticamente.
 
 ## Guion para defender una elección
 

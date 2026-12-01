@@ -107,17 +107,30 @@ Las rutas de esta tabla bajo `pages/`, `components/`, `services/`, `lib/`, `type
 
 | Archivo | Responsabilidad | Requisitos |
 |---|---|---|
-| [verificar-api.mjs](../scripts/verificar-api.mjs) | Solicitudes HTTP reales y comprobación de persistencia y aislamiento con Prisma | API iniciada, base local migrada y backend/.env |
-| [verificar-navegador.mjs](../scripts/verificar-navegador.mjs) | Recorrido con formularios, cookies y dos contextos de Chromium; no simula respuestas | Interfaz/API iniciadas, la misma base local y Chromium para Playwright |
+| [verificar-api.mjs](../scripts/verificar-api.mjs) | Solicitudes HTTP reales y comprobación de persistencia y aislamiento con Prisma | Ejecutor de integración con configuración TEST_* |
+| [verificar-navegador.mjs](../scripts/verificar-navegador.mjs) | Recorrido con formularios, cookies y dos contextos de Chromium; no simula respuestas | Ejecutor de integración y Chromium para Playwright |
 
-Ambos guiones crean cuentas ficticias y limpian sus registros. Se ejecutan mediante `verify:api` y `verify:browser`; los comandos están en la guía técnica. Todavía no hay un flujo de integración continua ni una base de pruebas dedicada.
+Ambos guiones crean cuentas ficticias y limpian sus registros. Se ejecutan mediante `verify:api` y `verify:browser`; los comandos están en la guía técnica. La etapa 3 los ejecuta sobre la base exclusiva `jobtracker_test` mediante un coordinador y GitHub Actions.
+
+Nuevos archivos de confiabilidad:
+
+| Archivo | Responsabilidad |
+|---|---|
+| [scripts/lib/test-environment.mjs](../scripts/lib/test-environment.mjs) | Validar base/usuario exclusivos, construir entorno e identificar el servidor |
+| [scripts/run-integration.mjs](../scripts/run-integration.mjs) | Migrar, comprobar puertos, iniciar servidores compilados, esperar y detenerlos |
+| [scripts/check-email-migration.mjs](../scripts/check-email-migration.mjs) | Probar colisión y normalización histórica en la base exclusiva |
+| [scripts/auditar-correos.mjs](../scripts/auditar-correos.mjs) | Auditoría de correos de solo lectura sin imprimir direcciones |
+| [scripts/tests/](../scripts/tests) | Casos de Node para configuración, fechas, errores HTTP y registros |
+| [backend/src/middleware/http.ts](../backend/src/middleware/http.ts) | Clasificación de errores y registro HTTP limitado |
+| [backend/.env.test.example](../backend/.env.test.example) | Configuración de pruebas separada de la de desarrollo |
+| [.github/workflows/ci.yml](../.github/workflows/ci.yml) | Instalación y comprobaciones automáticas del PR y main |
 
 ## api/, .github/ y docs/
 
 | Lugar | Qué contiene y por qué |
 |---|---|
 | [api/index.ts](../api/index.ts) | Entrada para Vercel que reutiliza la aplicación Express |
-| [.github/pull_request_template.md](../.github/pull_request_template.md) | Lista de revisión de solicitudes de cambios; todavía no hay un flujo de integración continua |
+| [.github/pull_request_template.md](../.github/pull_request_template.md) | Lista de revisión de solicitudes de cambios; el flujo de CI está en workflows/ci.yml |
 | [docs/features/](features) | Diseño por funcionalidad: historia, pseudocódigo, diagrama y prueba de escritorio antes de implementar |
 | [docs/setup/](setup) | Guía operativa vigente y plan histórico de instalación |
 | [docs/sessions/](sessions) | Evidencias y límites de cada sesión; no se reescriben para simular avances posteriores |

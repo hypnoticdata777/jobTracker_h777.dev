@@ -27,40 +27,85 @@ Abre http://localhost:5173. La cuenta de demostración es `demo@example.com` con
 | `npm run dev` | Inicia el servidor de la API y la interfaz |
 | `npm run build` | Compila ambos espacios de trabajo para producción |
 | `npm run typecheck` | Revisa los tipos sin generar archivos |
-| `npm run verify:api` | Comprueba API y persistencia contra el servidor local iniciado |
-| `npm run verify:browser` | Comprueba el recorrido real en Chromium contra la interfaz local iniciada |
+| `npm run verify:api` | Prepara la base exclusiva, inicia la API y ejecuta sus comprobaciones |
+| `npm run verify:browser` | Prepara la base exclusiva e inicia servidores para Chromium |
+| `npm test` | Genera cliente, revisa tipos, compila y ejecuta todas las comprobaciones |
+| `npm run test:db:up` | Inicia solo PostgreSQL exclusivo de pruebas |
+| `npm run audit:emails` | Informa posibles colisiones de correos sin modificar datos |
 | `npm run db:up` | Inicia PostgreSQL en Docker |
 | `npm run db:deploy` | Aplica las migraciones guardadas |
 | `npm run db:migrate` | Crea una migración después de modificar `schema.prisma` |
 | `npm run db:seed` | Restablece la cuenta y las vacantes de demostración |
 | `npm run vercel-build` | Aplica migraciones solo en producción y después compila |
 
-## Repetir las verificaciones con base real
+## Pruebas aisladas e integración continua
 
-Usa la configuración local anterior y deja `npm run dev` ejecutándose en una terminal. En otra terminal, desde la raíz:
+La aplicación local de desarrollo sigue usando `backend/.env` y PostgreSQL del puerto 5432. Las pruebas requieren una configuración independiente y **nunca utilizan DATABASE_URL de desarrollo como alternativa**.
+
+Preparación desde la raíz:
 
 ```bash
-npm run verify:api
+cp backend/.env.test.example backend/.env.test
+npm run test:db:up
 npx playwright install chromium
-npm run verify:browser
+npm test
 ```
 
-La instalación de Chromium se realiza una vez en cada entorno. Si ya tienes un ejecutable compatible, puedes indicar su ruta; en la sesión de verificación se utilizó:
+`test:db:up` inicia únicamente el servicio `postgres-test` del perfil `test`: PostgreSQL 15 en `127.0.0.1:5433`, base y usuario `jobtracker_test`. Tiene almacenamiento temporal en memoria, separado del volumen de desarrollo. Detener o recrear ese contenedor puede perder los datos de pruebas; nunca se usa para datos que deban conservarse.
+
+`npm test` genera Prisma, revisa tipos, compila, ejecuta las pruebas de Node y después la integración. No necesitas iniciar servidores de pruebas manualmente. El ejecutor aplica migraciones, comprueba la normalización histórica de correos, inicia API compilada e interfaz compilada, espera disponibilidad, ejecuta los guiones y detiene sus procesos al terminar o fallar.
+
+Si Chromium ya está instalado, puedes indicar su ruta:
 
 ```bash
-PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium npm run verify:browser
+PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium npm test
 ```
 
-No necesitas instalar Playwright aparte: es una dependencia de desarrollo del proyecto. Se ejecuta sin ventana gráfica y con idioma `es-MX` y zona `America/Mexico_City`.
+Para ejecutar partes después de compilar:
 
-- La API se consulta en `http://localhost:4000` y la interfaz en `http://localhost:5173`.
-- Para puertos diferentes, define `VERIFY_API_URL` y `VERIFY_WEB_URL` respectivamente. Ambos guiones aceptan únicamente destinos HTTP locales y una `DATABASE_URL` local.
-- Los guiones cargan `backend/.env`, utilizan correos ficticios aleatorios y eliminan solo las cuentas creadas por la ejecución y sus vacantes. No borran la cuenta de demostración.
-- No simulan respuestas. Consultan PostgreSQL con Prisma para comprobar que la aplicación usa la misma base y que conserva los cambios.
-- `verify:api` comprueba 33 respuestas y aserciones de persistencia, autorización, fechas y nombre opcional; `verify:browser` comprueba nueve grupos del recorrido, incluido cambio de cuenta en el mismo navegador.
-- Los mensajes `CORRECTO` y código de salida cero indican éxito. Ante un error, corrige la causa antes de actualizar el estado del plan.
+```bash
+npm run test:unit
+npm run test:integration
+npm run verify:api
+npm run verify:browser
+npm run test:db:stop
+```
 
-Estos guiones son comprobaciones locales, todavía sin una base de pruebas dedicada ni integración continua. No deben usarse contra un despliegue público. Las instrucciones se verificaron el 28 de noviembre de 2026; consulta la [bitácora](../sessions/2026-11-28-recorrido-real.md).
+- `test:unit` requiere `npm run build` previo, porque comprueba los módulos compilados del servidor.
+- `verify:api` y `verify:browser` ahora preparan su propio entorno y servidores mediante el ejecutor; ya no se ejecutan contra los servidores de desarrollo abiertos.
+- Los destinos deben ser PostgreSQL local, base `jobtracker_test`, usuario `jobtracker_test` y esquema `public`. Una configuración incorrecta se rechaza antes de conectar o migrar.
+- Los puertos predeterminados son 4100 y 5174. Si están ocupados, el ejecutor aborta sin detener ni reutilizar el servicio que encontró.
+- Se verifica una identidad aleatoria en la salud del servidor antes de crear cuentas; una API ajena, incluso local, se rechaza.
+- Los guiones crean cuentas ficticias únicas y limpian sus registros. Los archivos `work/test-results/api.log` y `web.log` contienen diagnósticos y se excluyen de Git.
+- Para que el proceso sea repetible, ejecútalo de forma secuencial sobre su base exclusiva. El diseño actual no coordina ejecuciones paralelas contra esa misma base.
+
+Configuración en `backend/.env.test` o variables de entorno:
+
+| Variable | Uso |
+|---|---|
+| `TEST_DATABASE_URL` | Obligatoria: conexión exclusiva de pruebas |
+| `TEST_API_PORT` | Puerto de API de pruebas; 4100 por defecto |
+| `TEST_WEB_PORT` | Puerto de interfaz de pruebas; 5174 por defecto |
+| `TEST_JWT_SECRET` | Clave local de pruebas; nunca se usa para producción |
+| `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` | Opcional: ejecutable Chromium ya instalado |
+
+`TEST_RUN_ID`, `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `NODE_ENV`, `PORT` y `API_PROXY_TARGET` se configuran para los procesos hijos por el ejecutor. No copies esos valores a tu configuración de desarrollo. `VERIFY_API_URL` y `VERIFY_WEB_URL` de los guiones anteriores ya no controlan el destino.
+
+El flujo [.github/workflows/ci.yml](../../.github/workflows/ci.yml) ejecuta instalación, generación de cliente, tipos, compilación, pruebas de Node e integración con PostgreSQL y Chromium en cada PR y en cada push a `main`. Solo utiliza credenciales ficticias del servicio temporal y permisos de lectura del repositorio. Conserva registros limitados durante siete días; no sube archivos de entorno ni trazas de solicitudes completas.
+
+La existencia del YAML no demuestra por sí sola que CI funciona; la bitácora de la etapa 3 registra ejecuciones reales. La protección de ramas y la obligatoriedad de los checks requieren configuración del repositorio y no se modifican automáticamente.
+
+## Correos existentes y migración de normalización
+
+Antes de aplicar la nueva migración sobre una base que ya tenga cuentas, ejecutar contra esa base la auditoría de solo lectura:
+
+```bash
+npm run audit:emails
+```
+
+Informa cantidades e identificadores de grupos en conflicto, sin imprimir correos ni modificar cuentas. Si existen cuentas equivalentes después de recortar y convertir a minúsculas, termina con código 1. Una persona responsable debe resolver su identidad y datos antes de continuar; no hay fusión ni borrado automático.
+
+La migración `20261130180000_normalize_emails` vuelve a comprobar colisiones dentro de una transacción con bloqueo de escrituras sobre `User`. Si hay conflictos, revierte. Si no, normaliza correos conservando identificadores y relaciones; se mantiene la restricción única ya existente. `npm run db:deploy` aplica esta migración junto con las anteriores. No se deben editar migraciones ya aplicadas para saltarse la comprobación.
 
 ## Variables de entorno
 
