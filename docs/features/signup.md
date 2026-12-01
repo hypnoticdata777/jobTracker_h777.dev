@@ -46,3 +46,7 @@ flowchart TD
 | 6 | Responder | 201 con `id`, `email` y `name` | Mensaje de validación en español |
 
 Si el correo ya existe y la entrada es válida, el paso 3 responde 409. La [corrección del nombre opcional](registro-nombre-opcional.md) documenta la normalización y sus casos de comprobación.
+
+## Reglas de confiabilidad de la etapa 3
+
+Correo recortado y convertido a minúsculas; los duplicados normalizados responden 409 en registro. Los cambios históricos se realizan mediante una migración que aborta ante colisiones. Consulta el [diseño y casos](confiabilidad-etapa-3.md).

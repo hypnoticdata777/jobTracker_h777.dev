@@ -19,8 +19,10 @@ z.setErrorMap((issue) => {
   }
 });
 
+const emailSchema = z.string().trim().toLowerCase().email({ message: 'Ingresa un correo electrónico válido' });
+
 export const registerSchema = z.object({
-  email: z.string().email({ message: 'Ingresa un correo electrónico válido' }),
+  email: emailSchema,
   password: z.string().min(8, { message: 'La contraseña debe tener al menos 8 caracteres' }),
   // El formulario puede enviar texto vacío aunque el campo sea opcional.
   name: z.preprocess(
@@ -30,7 +32,7 @@ export const registerSchema = z.object({
 });
 
 export const loginSchema = z.object({
-  email: z.string().email({ message: 'Ingresa un correo electrónico válido' }),
+  email: emailSchema,
   password: z.string().min(1, { message: 'La contraseña es obligatoria' }),
 });
 
@@ -60,7 +62,11 @@ const jobFields = {
     z
       .string()
       .regex(/^\d{4}-\d{2}-\d{2}$/, { message: 'La fecha de postulación debe usar el formato AAAA-MM-DD' })
-      .refine((value) => !Number.isNaN(Date.parse(value)), { message: 'La fecha de postulación no es válida' })
+      .refine((value) => {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || Number(value.slice(0, 4)) < 1) return false;
+        const date = new Date(`${value}T00:00:00.000Z`);
+        return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+      }, { message: 'La fecha de postulación no es válida' })
       .transform((value) => new Date(`${value}T00:00:00.000Z`))
       .nullish(),
   ),

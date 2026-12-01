@@ -12,5 +12,22 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
+  postgres-test:
+    profiles: [test]
+    image: postgres:15
+    environment:
+      POSTGRES_USER: jobtracker_test
+      POSTGRES_PASSWORD: test_password
+      POSTGRES_DB: jobtracker_test
+    ports:
+      - "127.0.0.1:5433:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jobtracker_test -d jobtracker_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
 volumes:
   postgres_data:

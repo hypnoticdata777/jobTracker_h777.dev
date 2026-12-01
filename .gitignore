@@ -15,3 +15,7 @@ npm-debug.log*
 # Archivos del editor
 .vscode/
 .DS_Store
+
+# Configuración de ejemplo y resultados de pruebas
+!.env.test.example
+work/

@@ -1,23 +1,18 @@
 // Recorrido local sin interceptar ni simular respuestas de la API.
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { fileURLToPath } from 'node:url';
-import dotenv from 'dotenv';
+import { getTestConfig, assertTestServer } from './lib/test-environment.mjs';
 import { PrismaClient } from '@prisma/client';
 import { chromium } from 'playwright';
 
-dotenv.config({ path: fileURLToPath(new URL('../backend/.env', import.meta.url)) });
-const base = new URL(process.env.VERIFY_WEB_URL ?? 'http://localhost:5173');
-const database = new URL(process.env.DATABASE_URL ?? '');
-const local = (host) => ['localhost', '127.0.0.1', '[::1]'].includes(host);
-assert(local(base.hostname) && base.protocol === 'http:', 'La interfaz de verificación debe ser HTTP local');
-assert(local(database.hostname), 'La verificación requiere una base local, no remota');
-assert(base.pathname === '/' && !base.search, 'Usa una dirección sin rutas ni parámetros');
-const prisma = new PrismaClient();
+const config = getTestConfig();
+const base = new URL(config.webUrl);
+const prisma = new PrismaClient({ datasources: { db: { url: config.databaseUrl } } });
 const prefix = `navegador-${Date.now()}-${randomUUID().slice(0, 8)}`;
 const password = 'Clave-local-para-verificacion-2026!';
 const emails = [`${prefix}-a@example.test`, `${prefix}-b@example.test`];
 const pageErrors = [];
+const created = [];
 let browser;
 let checks = 0;
 const url = path => new URL(path, base).href;
@@ -27,6 +22,7 @@ const responseFor = (page, method, path) => page.waitForResponse(response => {
 function ok(label) { checks++; console.log(`CORRECTO: ${label}`); }
 
 try {
+  await assertTestServer(config, base);
   const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
   browser = await chromium.launch({
     ...(executablePath ? { executablePath } : {}),
@@ -55,6 +51,7 @@ try {
     const response=await responsePromise;
     assert.equal(response.status(),201,'Registro real desde el formulario');
     const user=await response.json();
+    created.push({id:user.id,email});
     const stored=await prisma.user.findUnique({where:{email}});
     assert(stored && stored.id===user.id,'Cuenta persistida en la misma base local');
     assert.equal(user.name,name || null);
@@ -174,8 +171,8 @@ try {
 } finally {
   try { if(browser) await browser.close(); }
   finally {
-    // Los correos aleatorios identifican exclusivamente las cuentas de este proceso.
-    await prisma.user.deleteMany({where:{email:{in:emails}}});
+    // No consultar ni modificar la base si se rechazó el servidor antes del registro.
+    if (created.length) await prisma.user.deleteMany({where:{OR:created}});
     await prisma.$disconnect();
     console.log('Limpieza de las cuentas ficticias de navegador completada.');
   }

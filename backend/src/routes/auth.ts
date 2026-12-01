@@ -1,3 +1,5 @@
+import { Prisma } from '@prisma/client';
+import { logServerError } from '../middleware/http';
 import { Router, type Request, type Response } from 'express';
 import argon2 from 'argon2';
 import jwt, { type SignOptions } from 'jsonwebtoken';
@@ -46,7 +48,11 @@ authRouter.post('/register', async (req: Request, res: Response) => {
 
     res.status(201).json(user);
   } catch (error) {
-    console.error(error);
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+      res.status(409).json({ error: 'Ya existe una cuenta con este correo electrónico' });
+      return;
+    }
+    logServerError(error);
     res.status(500).json({ error: 'No se pudo crear la cuenta' });
   }
 });
@@ -95,7 +101,7 @@ authRouter.post('/login', async (req: Request, res: Response) => {
       createdAt: user.createdAt,
     });
   } catch (error) {
-    console.error(error);
+    logServerError(error);
     res.status(500).json({ error: 'No se pudo iniciar sesión' });
   }
 });

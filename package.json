@@ -14,8 +14,15 @@
     "db:deploy": "npm run db:deploy -w backend",
     "db:seed": "npm run db:seed -w backend",
     "vercel-build": "if [ \"$VERCEL_ENV\" = \"production\" ]; then npm run db:deploy; fi && npm run build",
-    "verify:api": "node scripts/verificar-api.mjs",
-    "verify:browser": "node scripts/verificar-navegador.mjs"
+    "verify:api": "node scripts/run-integration.mjs --api",
+    "verify:browser": "node scripts/run-integration.mjs --browser",
+    "db:generate": "npm exec --workspace backend -- prisma generate",
+    "audit:emails": "node scripts/auditar-correos.mjs",
+    "test:db:up": "docker compose --profile test up -d --wait postgres-test",
+    "test:db:stop": "docker compose --profile test stop postgres-test",
+    "test:unit": "node --test scripts/tests/*.test.mjs",
+    "test:integration": "node scripts/run-integration.mjs",
+    "test": "npm run db:generate && npm run typecheck && npm run build && npm run test:unit && npm run test:integration"
   },
   "engines": {
     "node": ">=24 <25",

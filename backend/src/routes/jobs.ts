@@ -1,3 +1,4 @@
+import { logServerError } from '../middleware/http';
 import { Router, type Response } from 'express';
 import { createJobSchema, parseId, updateJobSchema } from '../lib/validation';
 import { prisma } from '../db';
@@ -16,7 +17,7 @@ jobsRouter.get('/', async (req: AuthenticatedRequest, res: Response) => {
 
     res.status(200).json(jobs);
   } catch (error) {
-    console.error(error);
+    logServerError(error);
     res.status(500).json({ error: 'No se pudieron cargar las vacantes' });
   }
 });
@@ -36,7 +37,7 @@ jobsRouter.post('/', async (req: AuthenticatedRequest, res: Response) => {
 
     res.status(201).json(job);
   } catch (error) {
-    console.error(error);
+    logServerError(error);
     res.status(500).json({ error: 'No se pudo crear la vacante' });
   }
 });
@@ -79,7 +80,7 @@ jobsRouter.patch('/:id', async (req: AuthenticatedRequest, res: Response) => {
 
     res.status(200).json(job);
   } catch (error) {
-    console.error(error);
+    logServerError(error);
     res.status(500).json({ error: 'No se pudo actualizar la vacante' });
   }
 });
@@ -105,7 +106,7 @@ jobsRouter.delete('/:id', async (req: AuthenticatedRequest, res: Response) => {
 
     res.status(204).end();
   } catch (error) {
-    console.error(error);
+    logServerError(error);
     res.status(500).json({ error: 'No se pudo eliminar la vacante' });
   }
 });
