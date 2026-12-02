@@ -14,7 +14,7 @@ Esta guía explica las palabras y convenciones del [README](../README.md) y del 
 | `[ ]` y `[x]` | Tarea pendiente o realizada según el alcance expresado | Una tarea de programación realizada no sustituye la verificación integral |
 | Diagrama de flujo | Representa el orden y las decisiones de un proceso | Validar sesión → validar datos → guardar |
 
-Los nombres técnicos permanecen en inglés para coincidir con el código. La explicación y las etiquetas visibles se escriben en español. `Job` es el modelo de vacante; no es una segunda función distinta del seguimiento de postulaciones.
+Los nombres técnicos permanecen en inglés para coincidir con el código. La explicación y las etiquetas visibles se escriben en español. `Job` combina actualmente datos de la vacante y del seguimiento personal. Las [definiciones de trabajo del dominio](dominio/lenguaje-ubicuo.md) distinguen vacante, oportunidad guardada, postulación y seguimiento sin cambiar todavía el modelo.
 
 ## ¿Qué significaba la M de las etapas?
 
@@ -36,9 +36,11 @@ Los números actuales indican el orden de trabajo: base, funciones, confiabilida
 
 | Término | Significado en este proyecto |
 |---|---|
-| Vacante | Oportunidad laboral que se guarda, incluso antes de solicitarla |
-| Postulación | Solicitud enviada para una vacante; la misma tarjeta conserva su seguimiento |
-| Estado de una vacante | Etapa laboral: Guardada, Postulada, En entrevista, Oferta recibida, Rechazada o Archivada |
+| Vacante | Puesto disponible que una organización desea cubrir; no implica una solicitud del usuario |
+| Oportunidad guardada | Relación personal de interés con una vacante, antes de registrar necesariamente un envío |
+| Postulación | Solicitud que la persona envió; la aplicación registra ese envío, no lo realiza |
+| Seguimiento | Registro personal de lo conocido sobre una oportunidad, desde el interés hasta su situación actual |
+| Estado del seguimiento | Etiqueta actual del registro: Guardada, Postulada, En entrevista, Oferta recibida, Rechazada o Archivada |
 | Cuenta | Registro de una persona con correo y contraseña protegida |
 | Sesión | Identificación temporal de la persona que inició sesión |
 | Propietario | Usuario que creó la vacante; se identifica con `createdBy` |

@@ -168,3 +168,7 @@ Este es el recorrido definido por el código, no una afirmación de que ya se ve
 | Cambiar una regla de entrada | `backend/src/lib/validation.ts` | Formulario, contrato y casos de prueba |
 | Corregir acceso a datos ajenos | Middleware y consultas de `routes/jobs.ts` | Pruebas de API con dos usuarios |
 | Ampliar las pruebas automáticas | Guiones de scripts/ y carpetas propuestas en el plan | Base de pruebas y flujo de integración continua |
+
+## docs/dominio/: significado del negocio
+
+[dominio/lenguaje-ubicuo.md](dominio/lenguaje-ubicuo.md) documenta las cuatro definiciones de trabajo, su correspondencia con `Job`, ejemplos y preguntas sin resolver. Aquí se acuerda el significado antes de cambiar entidades o reglas. No define un nuevo Core ni implica que existan contextos separados en la implementación.
