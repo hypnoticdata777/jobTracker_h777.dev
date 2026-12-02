@@ -31,7 +31,7 @@ Los estados disponibles son **Guardada, Postulada, En entrevista, Oferta recibid
 
 El código ya incluye cuentas de usuario, inicio y cierre de sesión, registro de vacantes, edición, eliminación y cambios de estado. La interfaz y la documentación están en español de México.
 
-El 28 de noviembre de 2026 se verificó el recorrido completo en un entorno local con PostgreSQL real: registro, sesión, creación, edición, cambio de estado, recarga, eliminación y separación de datos entre dos usuarios. Se conservan guiones para repetir las comprobaciones. **La revisión del despliegue público sigue pendiente**. La etapa 3 añade pruebas aisladas y un flujo de integración continua, con fallo deliberado y ejecución satisfactoria comprobados en GitHub. Los cambios están en el [PR #5](https://github.com/hypnoticdata777/jobTracker_h777.dev/pull/5), pendientes de revisión antes de integrarse. La [bitácora del recorrido real](docs/sessions/2026-11-28-recorrido-real.md) detalla el alcance y los resultados.
+El 28 de noviembre de 2026 se verificó el recorrido completo en un entorno local con PostgreSQL real: registro, sesión, creación, edición, cambio de estado, recarga, eliminación y separación de datos entre dos usuarios. Se conservan guiones para repetir las comprobaciones. **La revisión del despliegue público sigue pendiente**. La etapa 3 añade pruebas aisladas y un flujo de integración continua, con fallo deliberado y ejecución satisfactoria comprobados en GitHub. Los cambios se integraron mediante el [PR #5](https://github.com/hypnoticdata777/jobTracker_h777.dev/pull/5). La [bitácora del recorrido real](docs/sessions/2026-11-28-recorrido-real.md) detalla el alcance y los resultados.
 
 ## Plan para continuar
 
@@ -39,7 +39,7 @@ El 28 de noviembre de 2026 se verificó el recorrido completo en un entorno loca
 |---|---|---|
 | Etapa 1 — Base del proyecto | Organizar el código, la instalación y la base de datos | Implementada y verificada localmente con base nueva y carga repetida de ejemplos |
 | Etapa 2 — Funciones principales | Crear y administrar vacantes personales | Implementadas y verificadas con PostgreSQL real y dos usuarios |
-| Etapa 3 — Confiabilidad | Detectar errores y comprobar que los cambios no rompan la aplicación | Implementada y comprobada; PR #5 pendiente de revisión e integración |
+| Etapa 3 — Confiabilidad | Detectar errores y comprobar que los cambios no rompan la aplicación | Integrada mediante PR #5; comprobaciones locales y CI registradas |
 | Etapa 4 — Publicación en internet | Preparar el alojamiento de la aplicación | Configurada, con despliegue previo reportado; falta revisar su funcionamiento actual |
 | Etapa 5 — Demostración | Facilitar la consulta y preparar una explicación clara del producto | Pendiente; incluirá filtros, conteos y una demostración documentada |
 
@@ -76,6 +76,8 @@ La prioridad es completar y comprobar el registro de cuentas y el seguimiento ma
 Por ahora no se incluyen recomendaciones con inteligencia artificial, envío automático de solicitudes, gestión completa de entrevistas ni integración con bolsas de trabajo. Esas funciones aumentarían el alcance antes de validar la utilidad de la herramienta principal.
 
 ## Para revisar o continuar el proyecto
+
+El [lenguaje del dominio](docs/dominio/lenguaje-ubicuo.md) distingue vacante, oportunidad guardada, postulación y seguimiento. Son definiciones de trabajo; la siguiente evolución del Core todavía no se ha elegido. El [cuaderno HTML de lecturas](docs/dominio/descubrir-core-ddd.html) contiene hipótesis, fuentes y ejercicios; descárgalo con «Download raw file» para utilizarlo en un navegador.
 
 - [Plan técnico](PLAN.md): tareas, archivos afectados, preguntas previas, forma de trabajo y criterios de aceptación.
 - [Glosario y diseño](docs/glosario-y-diseno.md): vocabulario, siglas, formato y tipografía.

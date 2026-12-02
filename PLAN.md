@@ -256,3 +256,12 @@ La primera versión se centra en cuentas, seguimiento manual de vacantes, valida
 Antes de modificar una funcionalidad se documentan historia de usuario, pseudocódigo, diagrama y prueba de escritorio en `docs/features`. Al cerrar una sesión se registra qué cambió, qué se comprobó y qué sigue pendiente en `docs/sessions`.
 
 El [plan histórico de instalación](docs/setup/installation-plan.md) conserva la secuencia de las sesiones iniciales. El presente archivo es el plan vigente; las bitácoras históricas no deben actualizarse para atribuirles pruebas que no se realizaron.
+
+## Descubrimiento del dominio — documentación en curso
+
+- [x] Documentar las diferencias entre vacante, oportunidad guardada, postulación y seguimiento en [lenguaje-ubicuo.md](docs/dominio/lenguaje-ubicuo.md).
+- [ ] Recoger casos concretos de la búsqueda de empleo del autor y contrastar las definiciones.
+- [ ] Evaluar hipótesis de Core sin convertirlas todavía en alcance comprometido.
+- [ ] Elegir un problema, una regla y una prueba pequeña antes de modificar el modelo.
+
+Esta exploración no reemplaza las etapas de publicación y demostración ni agrega por sí misma microservicios, entrevistas, recomendaciones o historial a la aplicación.
